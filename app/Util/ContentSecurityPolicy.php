@@ -51,10 +51,14 @@ final class ContentSecurityPolicy
             implode(' ', ["script-src 'self' https://cdnjs.cloudflare.com 'wasm-unsafe-eval'", ...$scriptHashes]),
             "script-src-attr 'none'",
             "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com",
-            // s.gravatar.com: the navbar avatar of a logged-in user (User::getGravatar), gravatar.com: the about page
-            "img-src 'self' data: https://gravatar.com https://www.gravatar.com https://s.gravatar.com",
+            // s.gravatar.com: the navbar avatar of a logged-in user (User::getGravatar), gravatar.com: the about page,
+            // i.seinopsys.dev: the upload host (seen in CSP reports on /uploads)
+            "img-src 'self' data: https://gravatar.com https://www.gravatar.com https://s.gravatar.com https://i.seinopsys.dev",
             "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com",
             "connect-src 'self' https://api.friendlycaptcha.com https://eu-api.friendlycaptcha.eu",
+            // blob: the LRC editor's audio player plays the visitor's own file through URL.createObjectURL (AudioPlayer.ts),
+            // i.seinopsys.dev: uploaded media
+            "media-src 'self' blob: https://i.seinopsys.dev",
             "worker-src 'self' blob:",
             "object-src 'none'",
             "base-uri 'self'",
