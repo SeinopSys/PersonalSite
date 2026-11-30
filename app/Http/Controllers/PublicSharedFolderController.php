@@ -49,14 +49,16 @@ class PublicSharedFolderController extends Controller
      */
     private function resolve(Request $request, string $token): ?array
     {
-        // The person opening the link is usually not the site owner, so the owner's language settings don't apply
-        $lang = in_array($request->query('lang'), ['hu', 'en'], true) ? $request->query('lang') : 'hu';
-        App::setLocale($lang);
+        // The person opening the link is usually not the site owner, so the owner's language settings don't apply:
+        // ?lang= wins, then the language chosen for the link, then Hungarian
+        $queryLang = in_array($request->query('lang'), ['hu', 'en'], true) ? $request->query('lang') : null;
+        App::setLocale($queryLang ?? 'hu');
 
         $folder = preg_match('/^[A-Za-z0-9]{'.UploadFolder::SHARE_TOKEN_LENGTH.'}$/', $token) === 1 ? UploadFolder::findByShareToken($token) : null;
         if ($folder === null || $folder->isShareExpired()) {
             return null;
         }
+        App::setLocale($queryLang ?? $folder->share_lang);
 
         $all = UploadFolder::where('user_id', $folder->user_id)->get();
         $ids = $folder->descendantIdsIncludingSelf($all);

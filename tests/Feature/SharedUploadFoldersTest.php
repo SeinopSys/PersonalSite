@@ -264,4 +264,23 @@ class SharedUploadFoldersTest extends TestCase
         $this->get("$base?orderby=password+desc")->assertSeeInOrder(['newest.png', 'middle.png', 'oldest.png']);
         $this->get("$base?orderby=size+asc&lang=en")->assertSee('aria-current="true"', false)->assertSee('Smallest first');
     }
+
+    public function test_the_page_language_follows_the_folders_setting_unless_the_link_says_otherwise(): void
+    {
+        $user = $this->makeUser();
+        $folder = $this->share($user, $this->folder($user, 'Trip'));
+
+        $this->get($folder->shareUrl())->assertOk();
+        $this->assertSame('hu', app()->getLocale());
+
+        $this->actingAs($user)->putJson("/uploads/folders/{$folder->id}/share/lang", ['lang' => 'en'])
+            ->assertJson(['status' => true, 'share_lang' => 'en']);
+        $this->putJson("/uploads/folders/{$folder->id}/share/lang", ['lang' => 'de'])->assertStatus(422);
+        auth()->logout();
+
+        $this->get($folder->shareUrl())->assertOk();
+        $this->assertSame('en', app()->getLocale());
+        $this->get($folder->shareUrl().'?lang=hu')->assertOk();
+        $this->assertSame('hu', app()->getLocale());
+    }
 }

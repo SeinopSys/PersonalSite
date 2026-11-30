@@ -148,6 +148,7 @@
         'folder-share-until',
         'folder-share-no-expiry',
         'folder-share-expired',
+        'folder-share-lang',
         'upload-progress',
         'upload-done',
         'upload-partial',

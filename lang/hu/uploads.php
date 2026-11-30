@@ -58,6 +58,7 @@ return [
     'folder-share-stop-text' => 'A link azonnal megszűnik működni.',
     'folder-share-until' => 'Működik eddig: :date.',
     'folder-share-no-expiry' => 'Nem jár le.',
+    'folder-share-lang' => 'Az oldal nyelve',
     'folder-share-expired' => 'Ez a link lejárt: :date.',
     'folder-not-found' => 'A megadott mappa nem található.',
     'folder-name-taken' => 'Már létezik ilyen nevű mappa itt.',

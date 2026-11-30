@@ -14,6 +14,7 @@ export interface UploadFolderData {
   share_url: string | null;
   share_expires_at: string | null;
   share_expired: boolean;
+  share_lang: string;
 }
 
 interface FolderTreeProps {

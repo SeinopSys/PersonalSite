@@ -58,6 +58,7 @@ return [
     'folder-share-stop-text' => 'The link will stop working immediately.',
     'folder-share-until' => 'Works until :date.',
     'folder-share-no-expiry' => 'Does not expire.',
+    'folder-share-lang' => 'Page language',
     'folder-share-expired' => 'This link expired on :date.',
     'folder-not-found' => 'Could not find the specified folder.',
     'folder-name-taken' => 'A folder with this name already exists here.',

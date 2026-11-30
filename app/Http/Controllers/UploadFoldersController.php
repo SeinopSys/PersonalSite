@@ -31,6 +31,7 @@ class UploadFoldersController extends Controller
             'upload_url' => $key ? route('uploads.uploadByKey', ['key' => $key]) : null,
             'share_url' => $folder->shareUrl(),
             'share_expires_at' => $folder->share_expires_at?->toDateString(),
+            'share_lang' => $folder->share_lang,
             'share_expired' => $folder->isShared() && $folder->isShareExpired(),
         ];
     }
@@ -215,6 +216,25 @@ class UploadFoldersController extends Controller
 
         $folder->share_token = UploadFolder::makeShareToken();
         $folder->share_expires_at = !empty($validated['expires_in_days']) ? now()->addDays((int) $validated['expires_in_days'])->startOfDay() : null;
+        $folder->save();
+
+        return Response::Done($this->_folderJson($folder));
+    }
+
+    /** Sets the language the public page of the shared folder opens in. */
+    public function shareLang(Request $request, string $id)
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $folder = $this->_findOwned($user, $id);
+        if ($folder === null) {
+            return Response::Fail(__('uploads.folder-not-found'));
+        }
+
+        $validated = $request->validate(['lang' => 'required|in:hu,en']);
+
+        $folder->share_lang = $validated['lang'];
         $folder->save();
 
         return Response::Done($this->_folderJson($folder));

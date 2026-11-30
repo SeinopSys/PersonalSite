@@ -113,6 +113,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/uploads/folders/{id}/regen', [UploadFoldersController::class, 'regenKey']);
 
     Route::post('/uploads/folders/{id}/share', [UploadFoldersController::class, 'share']);
+    Route::put('/uploads/folders/{id}/share/lang', [UploadFoldersController::class, 'shareLang']);
     Route::delete('/uploads/folders/{id}/share', [UploadFoldersController::class, 'unshare']);
 });
 

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool $secondary_domain
  * @property string|null $share_token Secret of the share link, null while the folder isn't shared
  * @property \Carbon\CarbonInterface|null $share_expires_at Last day the share link works
+ * @property string $share_lang Language ('hu' or 'en') the public page opens in unless the link says otherwise
  * @property-read User $user
  * @property-read UploadFolder|null $parent
  * @property-read Collection|UploadFolder[] $children
@@ -45,13 +46,14 @@ class UploadFolder extends Model
 
     protected $fillable = [
         'user_id', 'parent_id', 'name', 'disable_thumbnails', 'disable_conversion', 'secondary_domain',
-        'share_token', 'share_expires_at',
+        'share_token', 'share_expires_at', 'share_lang',
     ];
 
     protected $attributes = [
         'disable_thumbnails' => false,
         'disable_conversion' => false,
         'secondary_domain' => false,
+        'share_lang' => 'hu',
     ];
 
     protected $casts = [

@@ -23,6 +23,7 @@ interface FolderMutationResponse {
   share_url?: string | null;
   share_expires_at?: string | null;
   share_expired?: boolean;
+  share_lang?: string;
 }
 
 interface FolderTreeControllerOptions {
@@ -248,6 +249,42 @@ function buildExpirySelect(): JQuery<HTMLElement> {
   return $select;
 }
 
+/** Language the public page opens in; saved as soon as it changes. */
+function buildLangSelect(folder: UploadFolderData): JQuery<HTMLElement> {
+  const $select = $(document.createElement('select')).addClass('form-select form-select-sm').attr('id', 'folder-share-lang');
+  [['hu', 'Magyar'], ['en', 'English']].forEach(([code, label]) => {
+    $select.append($(document.createElement('option')).attr('value', code).text(label));
+  });
+  $select.val(folder.share_lang || 'hu');
+  $select.on('change', () => {
+    const previous = folder.share_lang || 'hu';
+    $select.prop('disabled', true);
+    $.ajax({
+      url: `/uploads/folders/${folder.id}/share/lang`,
+      method: 'PUT',
+      data: { lang: $select.val() },
+      success: mkAjaxHandler((data: FolderMutationResponse) => {
+        $select.prop('disabled', false);
+        if (!data.status) {
+          Dialog.fail(false, data.message);
+          $select.val(previous);
+          return;
+        }
+        folder.share_lang = data.share_lang || 'hu';
+      }),
+      error: () => {
+        $select.prop('disabled', false);
+        $select.val(previous);
+        Dialog.fail(false);
+      },
+    });
+  });
+  return $('<div class="mb-3"></div>').append(
+    $(document.createElement('label')).addClass('form-label small mb-1').attr('for', 'folder-share-lang').text(shareLocale('lang')),
+    $select,
+  );
+}
+
 /** The share section of the folder panel. Nothing is shared until the button here is pressed. */
 function buildSharePanel(folder: UploadFolderData): JQuery<HTMLElement> {
   const $section = $(document.createElement('div')).addClass('mt-4').attr('id', 'folder-share');
@@ -267,6 +304,7 @@ function buildSharePanel(folder: UploadFolderData): JQuery<HTMLElement> {
         share_url: data.share_url || null,
         share_expires_at: data.share_expires_at || null,
         share_expired: Boolean(data.share_expired),
+        share_lang: data.share_lang || 'hu',
       });
       Dialog.close(() => renderPanel());
     }));
@@ -312,6 +350,7 @@ function buildSharePanel(folder: UploadFolderData): JQuery<HTMLElement> {
         .on('click', e => copy(folder.share_url || '', e)),
     ),
     $(document.createElement('p')).addClass(`small ${folder.share_expired ? 'text-danger' : 'text-muted'}`).text(expiry),
+    buildLangSelect(folder),
     $(document.createElement('button')).addClass('btn btn-sm btn-warning me-2').attr('type', 'button')
       .append($(document.createElement('span')).addClass('fa fa-sync me-1'), document.createTextNode(shareLocale('new')))
       .on('click', () => askExpiry(shareLocale('new'), shareLocale('new-text'))),
