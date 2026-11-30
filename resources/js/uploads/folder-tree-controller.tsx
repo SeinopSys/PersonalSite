@@ -270,7 +270,7 @@ function buildLangSelect(folder: UploadFolderData): JQuery<HTMLElement> {
           $select.val(previous);
           return;
         }
-        folder.share_lang = data.share_lang || 'hu';
+        Object.assign(folder, { share_lang: data.share_lang || 'hu' });
       }),
       error: () => {
         $select.prop('disabled', false);
