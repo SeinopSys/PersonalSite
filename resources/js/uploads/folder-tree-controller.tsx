@@ -207,6 +207,10 @@ function renderPanel() {
             updated.disable_thumbnails = Boolean(data.disable_thumbnails);
             updated.disable_conversion = Boolean(data.disable_conversion);
             updated.secondary_domain = Boolean(data.secondary_domain);
+            if (data.share_url !== undefined) {
+              updated.share_url = data.share_url || null;
+              $('#folder-share-url').val(updated.share_url || '');
+            }
             if (data.upload_url) {
               updated.upload_url = data.upload_url;
               url = data.upload_url;

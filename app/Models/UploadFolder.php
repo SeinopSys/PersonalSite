@@ -95,7 +95,18 @@ class UploadFolder extends Model
 
     public function shareUrl(): ?string
     {
-        return $this->share_token === null ? null : url('/s/'.$this->share_token);
+        if ($this->share_token === null) {
+            return null;
+        }
+
+        $path = '/s/'.$this->share_token;
+        $domain = $this->secondary_domain ? config('app.secondary_domain') : null;
+        if (!$domain) {
+            return url($path);
+        }
+
+        // Same scheme as the current request, but on the secondary domain
+        return (request()->secure() ? 'https' : 'http').'://'.$domain.$path;
     }
 
     public function user(): BelongsTo
