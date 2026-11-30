@@ -99,6 +99,14 @@ function selectionChange($el: JQuery, checked: boolean) {
   if ($unsel.length < $allWraps.length) $unsel.addClass('not-selected');
 }
 
+/**
+ * Fades the list back in. On a list that was hidden while empty jQuery un-hides it with an inline `display: block`,
+ * which would override the stylesheet's flex layout and stack the tiles in one column, so the inline value is dropped.
+ */
+function fadeListIn() {
+  $uploadList.stop().fadeTo(150, 1, () => { $uploadList.css('display', ''); });
+}
+
 function fetchListPage(page: number, orderby: string | null) {
   const params: Record<string, string | number> = { page };
   if (orderby) params.orderby = orderby;
@@ -112,7 +120,7 @@ function fetchListPage(page: number, orderby: string | null) {
     headers: { Accept: 'application/json' },
     success: mkAjaxHandler((data: ListUpdateData) => {
       if (!data.status) {
-        $uploadList.stop().fadeTo(150, 1);
+        fadeListIn();
         Dialog.fail(false, data.message);
         return;
       }
@@ -130,7 +138,7 @@ function fetchListPage(page: number, orderby: string | null) {
       }
 
       applyListUpdate(data);
-      $uploadList.stop().fadeTo(150, 1);
+      fadeListIn();
     }),
   });
 }
