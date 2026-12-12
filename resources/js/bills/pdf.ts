@@ -1,7 +1,7 @@
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { itemsToText, TextItem } from './parseBill';
 
-pdfjs.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.js';
+pdfjs.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.mjs';
 
 /** Extracts the text of every page. Runs entirely in the browser; the file never leaves it. */
 export async function extractPdfText(data: ArrayBuffer): Promise<string> {

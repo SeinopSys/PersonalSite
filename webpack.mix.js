@@ -22,8 +22,8 @@ scssFiles.forEach(filename => {
   mix.sass(`resources/sass/${filename}`, 'css');
 });
 
-// pdf.js worker for the bills page, loaded from /js/pdf.worker.min.js
-mix.copy('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.js', 'public/js/pdf.worker.min.js');
+// pdf.js worker for the bills page, loaded from /js/pdf.worker.min.mjs
+mix.copy('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'public/js/pdf.worker.min.mjs');
 
 mix.autoload({ 'jquery': ['window.$', 'window.jQuery'] });
 
@@ -32,6 +32,10 @@ mix.preact();
 mix.version();
 
 mix.webpackConfig({
+  // pdfjs-dist v4's bundle uses top-level await
+  experiments: {
+    topLevelAwait: true,
+  },
   resolve: {
     fallback: {
       'react-native-fs': false,
