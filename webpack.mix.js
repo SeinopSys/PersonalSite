@@ -22,8 +22,10 @@ scssFiles.forEach(filename => {
   mix.sass(`resources/sass/${filename}`, 'css');
 });
 
-// pdf.js worker for the bills page, loaded from /js/pdf.worker.min.mjs
-mix.copy('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'public/js/pdf.worker.min.mjs');
+// pdf.js and its worker for the bills page, loaded by the browser as-is (see resources/js/bills/pdf.ts).
+// Both are ES modules, renamed to .js because nginx has no MIME type for .mjs and browsers won't run them without one.
+mix.copy('node_modules/pdfjs-dist/legacy/build/pdf.min.mjs', 'public/js/pdf.v4.min.js');
+mix.copy('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'public/js/pdf.worker.v4.min.js');
 
 mix.autoload({ 'jquery': ['window.$', 'window.jQuery'] });
 
@@ -32,10 +34,6 @@ mix.preact();
 mix.version();
 
 mix.webpackConfig({
-  // pdfjs-dist v4's bundle uses top-level await
-  experiments: {
-    topLevelAwait: true,
-  },
   resolve: {
     fallback: {
       'react-native-fs': false,
