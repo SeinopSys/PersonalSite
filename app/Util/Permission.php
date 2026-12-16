@@ -53,7 +53,6 @@ class Permission
         'ban' => 0,
         'guest' => 1,
         'user' => 2,
-        'upload' => 3,
         'developer' => 255,
     ];
 
