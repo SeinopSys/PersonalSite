@@ -13,7 +13,6 @@ return [
     'about' => 'About Me',
     'dashboard' => 'Dashboard',
     'account' => 'Account',
-    'uploads' => 'Uploads',
     'bills' => 'Bills',
     'tools' => 'Tools',
     'networking' => 'Networking Calculators',

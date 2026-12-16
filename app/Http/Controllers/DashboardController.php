@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Util\Core;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -17,44 +15,7 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        $user = Auth::user();
-        $data = ['title' => __('global.dashboard'), 'js' => ['dashboard']];
-
-        $imageUpload = $user->rootImageUploadKey()->first();
-        $data['uploadingEnabled'] = !empty($imageUpload);
-
-        return view('dashboard', $data);
-    }
-
-    public function statsUploads(): JsonResponse
-    {
-        $user = Auth::user();
-        $imageUpload = $user->rootImageUploadKey()->first();
-        if (empty($imageUpload)) {
-            return response()->json(['error' => 'not_enabled']);
-        }
-
-        $usedBytes  = (int)$user->uploads()->sum('size');
-        $quotaBytes = (int)config('app.upload_quota_bytes');
-
-        $uploads = $user->uploads()
-            ->orderByDesc('uploaded_at')
-            ->limit(4)
-            ->get()
-            ->map(fn($u) => [
-                'preview' => $u->host . '/' . $u->filename . 'p.png',
-                'full'    => $u->host . '/' . $u->filename . '.' . $u->extension,
-                'name'    => $u->orig_filename,
-            ])
-            ->values()
-            ->toArray();
-
-        return response()->json([
-            'usedSpace'  => Core::ReadableFilesize($usedBytes),
-            'quotaSpace' => Core::ReadableFilesize($quotaBytes),
-            'usedPct'    => $quotaBytes > 0 ? min(100, (int)round($usedBytes / $quotaBytes * 100)) : 0,
-            'uploads'    => $uploads,
-        ]);
+        return view('dashboard', ['title' => __('global.dashboard')]);
     }
 
     public function account(Request $request)

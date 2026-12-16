@@ -22,11 +22,7 @@ use Illuminate\Notifications\Notifiable;
  * @property Carbon|null $updated_at
  * @property string $lang
  * @property string $role
- * @property-read ImageUploadKey|null $rootImageUploadKey
- * @property-read Collection|ImageUploadKey[] $imageUploadKeys
- * @property-read Collection|UploadFolder[] $uploadFolders
  * @property-read DatabaseNotificationCollection|DatabaseNotification[] $notifications
- * @property-read Collection|Upload[] $uploads
  * @method static Builder|User whereCreatedAt($value)
  * @method static Builder|User whereEmail($value)
  * @method static Builder|User whereId($value)
@@ -37,7 +33,6 @@ use Illuminate\Notifications\Notifiable;
  * @method static Builder|User whereRole($value)
  * @method static Builder|User whereUpdatedAt($value)
  * @property-read int|null $notifications_count
- * @property-read int|null $uploads_count
  * @method static Builder|User newModelQuery()
  * @method static Builder|User newQuery()
  * @method static Builder|User query()
@@ -86,37 +81,6 @@ class User extends Authenticatable
         return sprintf("https://s.gravatar.com/avatar/%s?s=$size", md5($this->email));
     }
 
-    public function getRelativeUploadDirectory($startingSlash = true)
-    {
-        return ($startingSlash ? '/' : '').'img/uploads';
-    }
-
-    public function getUploadDirectory()
-    {
-        return public_path($this->getRelativeUploadDirectory(false));
-    }
-
-    /**
-     * Get all of the user's upload keys (root key has folder_id === null, plus one per folder)
-     */
-    public function imageUploadKeys()
-    {
-        return $this->hasMany(ImageUploadKey::class);
-    }
-
-    /**
-     * Get the user's root-level upload key, if uploading is enabled
-     */
-    public function rootImageUploadKey()
-    {
-        return $this->hasOne(ImageUploadKey::class)->whereNull('folder_id');
-    }
-
-    public function uploadFolders()
-    {
-        return $this->hasMany(UploadFolder::class);
-    }
-
     public function bills()
     {
         return $this->hasMany(Bill::class);
@@ -130,11 +94,6 @@ class User extends Authenticatable
     public function bankTransactions()
     {
         return $this->hasMany(BankTransaction::class);
-    }
-
-    public function uploads()
-    {
-        return $this->hasMany(Upload::class, 'uploaded_by', 'id');
     }
 
     public function hasTwoFactorEnabled(): bool

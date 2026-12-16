@@ -17,7 +17,6 @@
                 {!! \App\Util\Core::NavbarItem('/', __('global.about')) !!}
                 @if(Auth::check())
                     {!! \App\Util\Core::NavbarItem('dashboard') !!}
-                    {!! \App\Util\Core::NavbarItem('uploads') !!}
                     {!! \App\Util\Core::NavbarItem('bills') !!}
                 @endif
                 <li class="nav-item dropdown">

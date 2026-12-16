@@ -10,14 +10,11 @@ use App\Http\Controllers\InlinerController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LRCController;
 use App\Http\Controllers\NetSalaryController;
-use App\Http\Controllers\PublicSharedFolderController;
 use App\Http\Controllers\SelfsignedController;
 use App\Http\Controllers\ShareController;
 use App\Http\Controllers\ShareLinksController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\TwoFactorAuthController;
-use App\Http\Controllers\UploadFoldersController;
-use App\Http\Controllers\UploadsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Route;
@@ -79,42 +76,14 @@ Route::get('/share/{token?}', [ShareController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('share.show');
 
-// Uploads folders shared through a secret link: whoever holds it can see and download the files. The page and the zip
-// are throttled like the bills overview; the files themselves (thumbnails, the viewer's pictures and the many range
-// requests of a video) get a far higher allowance, since one gallery page alone loads dozens of them.
-Route::group(['where' => ['token' => '[^/]+', 'uploadId' => '[^/]+']], function () {
-    Route::get('/s/{token}', [PublicSharedFolderController::class, 'show'])->middleware('throttle:shared-page')->name('shared.show');
-    Route::get('/s/{token}/zip', [PublicSharedFolderController::class, 'zip'])->middleware('throttle:shared-zip')->name('shared.zip');
-    Route::middleware('throttle:shared-files')->group(function () {
-        Route::get('/s/{token}/{uploadId}/view', [PublicSharedFolderController::class, 'view'])->name('shared.view');
-        Route::get('/s/{token}/{uploadId}/thumb', [PublicSharedFolderController::class, 'thumbnail'])->name('shared.thumbnail');
-        Route::get('/s/{token}/{uploadId}', [PublicSharedFolderController::class, 'download'])->name('shared.download');
-    });
-});
-
 // These require login
 Route::group(['middleware' => ['auth']], function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
-    Route::get('/dashboard/stats/uploads', [DashboardController::class, 'statsUploads']);
     Route::get('/account', [DashboardController::class, 'account'])->name('account');
     Route::post('/account/profile', [DashboardController::class, 'saveProfile']);
     Route::post('/dashboard/2fa/setup', [TwoFactorAuthController::class, 'setup']);
     Route::post('/dashboard/2fa/confirm', [TwoFactorAuthController::class, 'confirm']);
     Route::post('/dashboard/2fa/disable', [TwoFactorAuthController::class, 'disable']);
-    Route::get('/uploads', [UploadsController::class, 'index']);
-    Route::post('/uploads/upload', [UploadsController::class, 'adminUpload']);
-    Route::post('/uploads/regen', [UploadsController::class, 'regen']);
-    Route::post('/uploads/setting/{action}', [UploadsController::class, 'setting']);
-    Route::post('/uploads/wipe', [UploadsController::class, 'wipe']);
-    Route::get('/uploads/folders', [UploadFoldersController::class, 'tree']);
-    Route::post('/uploads/folders', [UploadFoldersController::class, 'store']);
-    Route::put('/uploads/folders/{id}', [UploadFoldersController::class, 'update']);
-    Route::delete('/uploads/folders/{id}', [UploadFoldersController::class, 'destroy']);
-    Route::post('/uploads/folders/{id}/regen', [UploadFoldersController::class, 'regenKey']);
-
-    Route::post('/uploads/folders/{id}/share', [UploadFoldersController::class, 'share']);
-    Route::put('/uploads/folders/{id}/share/lang', [UploadFoldersController::class, 'shareLang']);
-    Route::delete('/uploads/folders/{id}/share', [UploadFoldersController::class, 'unshare']);
 });
 
 // Bills and bank transactions are personal data; every user only ever sees their own

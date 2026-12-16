@@ -94,19 +94,6 @@ class Core
     }
 
     /**
-     * Truncates a filename to a specified number of characters, preserving the file extension
-     *
-     * @param $string
-     * @param  int  $length
-     *
-     * @return string
-     */
-    public static function TruncateFilename(string $string, int $length = 12): string
-    {
-        return preg_replace('~^(.{'.($length - 1).'}).*(\.[a-z]+)$~', '$1…$2', $string);
-    }
-
-    /**
      * Converts bytes ot a human-readable file size string
      * http://stackoverflow.com/a/23888858/1344955
      *
@@ -196,10 +183,5 @@ class Core
         }
 
         return $data;
-    }
-
-    public static function getDomain(bool $secondary_domain): string
-    {
-        return $secondary_domain ? config('app.secondary_domain') : config('app.primary_domain');
     }
 }

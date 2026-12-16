@@ -1,7 +1,7 @@
 # PersonalSite: one build, two runtime images (targets: fpm, web). Context is the repository root.
 #   docker buildx bake -f docker/docker-bake.hcl
 # Environment is runtime configuration only (env vars / mounted Secret); nothing secret is baked in.
-# Uploaded files live on a volume mounted at public/storage (storage/app/public is a symlink to it) and are NOT in the image.
+# Static files live on a volume mounted at public/storage (storage/app/public is a symlink to it) and are NOT in the image.
 ARG PHP_IMAGE=php:8.5-fpm-trixie
 ARG NODE_IMAGE=node:24-trixie-slim
 
@@ -13,7 +13,6 @@ RUN install-php-extensions bcmath exif gd intl opcache pcntl pdo_pgsql redis zip
 FROM ${PHP_IMAGE} AS php-base
 COPY --from=ghcr.io/mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions bcmath exif gd intl opcache pcntl pdo_pgsql redis zip \
- && apt-get update && apt-get install -y --no-install-recommends ffmpeg \
  && rm -rf /var/lib/apt/lists/* /tmp/*
 
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS node-bin
@@ -67,9 +66,9 @@ EXPOSE 9000
 # ---------------------------------------------------------------------------------------------------------
 FROM nginx:1-alpine-slim AS web
 # static assets + index.php only; PHP runs in the fpm container of the same pod (same absolute paths).
-# public/storage is the same uploads volume as in the fpm container, mounted read-only here.
+# public/storage is the same volume as in the fpm container, mounted read-only here.
 COPY --from=build /runtime/public /var/www/html/public
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-# legacy real files (vinyl's public/files) lives on the same uploads volume under _legacy/
+# legacy real files (vinyl's public/files) lives on the same volume under _legacy/
 RUN ln -s /var/www/html/public/storage/_legacy/files /var/www/html/public/files
 EXPOSE 8080

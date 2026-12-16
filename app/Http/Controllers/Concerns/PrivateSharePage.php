@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Headers for pages opened through a secret link: never cached or indexed, no referrer sent on (the token is in the
- * URL), and a policy that allows this site's own stylesheet, images and video and the single inline theme script (by nonce) only.
+ * URL), and a policy that allows this site's own stylesheet, images and media and the single inline theme script (by nonce) only.
  */
 trait PrivateSharePage
 {

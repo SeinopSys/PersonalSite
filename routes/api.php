@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\UploadsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,7 +13,4 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::post('/upload', [UploadsController::class, 'upload']);
-Route::post('/upload/{key}', [UploadsController::class, 'uploadByKey'])->name('uploads.uploadByKey');
-Route::delete('/upload/{deleteKey}', [UploadsController::class, 'deleteByKey'])->name('uploads.delete');
 

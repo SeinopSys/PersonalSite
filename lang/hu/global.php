@@ -13,7 +13,6 @@ return [
     'about' => 'Rólam',
     'dashboard' => 'Kezelőpult',
     'account' => 'Fiók',
-    'uploads' => 'Feltöltések',
     'bills' => 'Számlák',
     'tools' => 'Eszközök',
     'networking' => 'Hálózatszámoló Űrlapok',
