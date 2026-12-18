@@ -4,7 +4,7 @@
   "description": "Personal website",
   "type": "project",
   "require": {
-    "php": "^8.5",
+    "php": "^8.5.14",
     "ext-gd": "*",
     "ext-intl": "*",
     "ext-json": "*",
